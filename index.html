@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B2A4A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>TA Field Survey</title>
+<link rel="manifest" href="manifest.json">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d1828;color:#e8eaf6}
+:root{--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--fk:#4a90d9;--gt:#c47a5a;--wt:#3db8b0}
+#app{display:flex;flex-direction:column;height:100%;padding-top:var(--top)}
+#topbar{background:#1B2A4A;padding:10px 14px 8px;display:flex;align-items:center;gap:8px;flex-shrink:0;border-bottom:2px solid #c8a84b}
+#topbar h1{font-size:15px;font-weight:700;color:#c8a84b;flex:1}
+.ibtn{background:#2a4080;border:none;color:#cdd6f4;border-radius:8px;padding:6px 11px;font-size:12px;cursor:pointer;font-weight:600;white-space:nowrap}
+.ibtn:active{background:#3a5090}
+#ctxbar{background:#162035;border-bottom:1px solid #2a3050;padding:6px 14px;font-size:11px;color:#8899cc;flex-shrink:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#ctxbar span{font-weight:700;color:#7eb3ff}
+#scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(60px + var(--bot))}
+.pnl{display:none;padding:14px}
+.pnl.on{display:block}
+#tabbar{position:fixed;bottom:0;left:0;right:0;background:#1B2A4A;border-top:1px solid #2a4080;display:flex;padding-bottom:var(--bot);z-index:200}
+.tb{flex:1;border:none;background:none;color:#7080a0;font-size:10px;padding:8px 2px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tb svg{width:20px;height:20px}
+.tb.on{color:#7eb3ff}
+.card{background:#162035;border:1px solid #2a3a5a;border-radius:12px;padding:13px;margin-bottom:12px}
+.card h3{font-size:13px;font-weight:700;color:#7eb3ff;margin-bottom:10px}
+.lbl{font-size:12px;color:#aab;margin-bottom:6px;display:block}
+textarea,input[type=text],input[type=number],select{width:100%;background:#0d1828;border:1px solid #2a3a5a;border-radius:8px;color:#e8eaf6;font-size:14px;padding:10px;outline:none;font-family:inherit}
+textarea:focus,input:focus,select:focus{border-color:#7eb3ff}
+select option{background:#1B2A4A}
+.scrow{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.sc{flex:1;min-width:0;padding:9px 2px;background:#1e3050;border:1px solid #2a4060;border-radius:8px;color:#8899bb;font-size:13px;font-weight:700;cursor:pointer;text-align:center;transition:background .15s}
+.sc.on{background:#1a6fc4;border-color:#7eb3ff;color:#fff}
+.sc:active{background:#2a5080}
+.mc{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.mco{background:#1e3050;border:1px solid #2a4060;border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer;color:#ccd}
+.mco.on{background:#1a6fc4;border-color:#7eb3ff;color:#fff;font-weight:600}
+.mco:active{opacity:.8}
+.iqc{margin-bottom:10px}
+.iqq{font-size:13px;color:#aab;margin-bottom:6px;line-height:1.5}
+.iqo{background:#1e3050;border:1px solid #2a4060;border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer;color:#ccd;margin-bottom:5px;display:flex;align-items:center;gap:8px}
+.iqo.on{background:#1a6fc4;border-color:#7eb3ff;color:#fff;font-weight:600}
+.sq{width:14px;height:14px;border:2px solid #556;border-radius:3px;flex-shrink:0}
+.iqo.on .sq{background:#fff;border-color:#fff}
+.ci{background:#0f1c2d;border:1px solid #253550;border-radius:9px;padding:10px;margin-bottom:8px}
+.ci-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ci-dim{font-size:10px;font-weight:700;letter-spacing:.5px;padding:2px 6px;border-radius:4px}
+.dim-NS{background:#1a3a5a;color:#6ab0e8}
+.dim-AC{background:#2a3020;color:#8ab050}
+.dim-TD{background:#3a2020;color:#d09050}
+.dim-MT{background:#2a1a3a;color:#b070d0}
+.ciq{font-size:12px;color:#9ab;flex:1}
+.cis{display:flex;gap:3px;flex-wrap:wrap}
+.cis .sc{min-width:28px;padding:7px 2px;font-size:12px}
+.pgrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pthumb{width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #2a3a5a}
+.pdel{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.7);border:none;color:#f88;border-radius:50%;width:20px;height:20px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ptw{position:relative;display:inline-block}
+.btn{display:block;width:100%;padding:14px;background:#1a6fc4;border:none;border-radius:10px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px;text-align:center}
+.btn:active{background:#1259a0}
+.btn.sec{background:#1e3050;border:1px solid #2a4060;color:#7eb3ff}
+.btn.sec:active{background:#162540}
+.btn.danger{background:#5a1a1a;color:#f88}
+.btn.danger:active{background:#3a1010}
+.btn.gold{background:#c8a84b;color:#0d1828}
+.btn.gold:active{background:#a88820}
+.dcard{background:#162035;border:1px solid #2a3a5a;border-radius:12px;padding:14px;margin-bottom:10px}
+.dval{font-size:32px;font-weight:800;color:#7eb3ff}
+.dlbl{font-size:11px;color:#778;margin-top:2px}
+.drow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drec{background:#162035;border:1px solid #2a3a5a;border-radius:10px;padding:11px;margin-bottom:8px;font-size:12px;color:#aab}
+.drec strong{color:#e8eaf6;font-size:13px}
+.drec .drt{color:#7eb3ff;font-size:11px;margin-bottom:4px}
+.ftab{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.ftab button{padding:6px 12px;border-radius:16px;border:1px solid #2a4060;background:#1e3050;color:#aab;font-size:12px;cursor:pointer;font-weight:600}
+.ftab button.on{background:#1a6fc4;border-color:#7eb3ff;color:#fff}
+.score-banner{background:#0f1c2d;border:1px solid #253550;border-radius:10px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.score-big{font-size:32px;font-weight:800;color:#c8a84b}
+.score-sub{font-size:11px;color:#778;line-height:1.7;flex:1}
+.ctag{display:inline-block;padding:1px 7px;border-radius:8px;font-size:10px;font-weight:700;margin-right:4px}
+.ctag-FK{background:#1a3a5a;color:var(--fk)}
+.ctag-GT{background:#3a2010;color:var(--gt)}
+.ctag-WT{background:#0a3030;color:var(--wt)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.on{display:flex}
+.modal{background:#1B2A4A;border:1px solid #2a4080;border-radius:16px;padding:20px;width:100%;max-width:420px;max-height:85vh;overflow-y:auto}
+.modal h2{font-size:16px;font-weight:700;color:#c8a84b;margin-bottom:14px}
+.mrow{margin-bottom:12px}
+.mrow label{display:block;font-size:12px;color:#aab;margin-bottom:5px;font-weight:600}
+.city-pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.city-btn{padding:8px 12px;border-radius:10px;border:2px solid #2a3a5a;background:#162035;cursor:pointer;font-size:12px;font-weight:700;color:#778;transition:all .15s}
+.city-btn.fk.on{background:#1a3a5a;border-color:var(--fk);color:var(--fk)}
+.city-btn.gt.on{background:#3a2010;border-color:var(--gt);color:var(--gt)}
+.city-btn.wt.on{background:#0a3030;border-color:var(--wt);color:var(--wt)}
+#toast{position:fixed;bottom:calc(70px + var(--bot));left:50%;transform:translateX(-50%);background:#1a6fc4;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;z-index:1200;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+.div{height:1px;background:#2a3a5a;margin:12px 0}
+.gpsst{font-size:11px;color:#7eb3ff;margin-top:6px;min-height:14px}
+#installBanner{display:none;background:#1a3a5a;border:1px solid var(--fk);border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12px;color:#cdd;align-items:center;gap:8px}
+#installBanner.on{display:flex}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <h1>TA Field Survey</h1>
+    <button class="ibtn" onclick="openCtx()">&#9881; Context</button>
+    <button class="ibtn" onclick="doExport()">&#8681; Export</button>
+    <button class="ibtn" id="installBtn" style="display:none" onclick="doInstall()">&#10515; Install</button>
+  </div>
+  <div id="ctxbar">
+    <span id="cb_city">&#8212;</span> &rsaquo;
+    <span id="cb_street">&#8212;</span> &rsaquo;
+    Seg <span id="cb_seg">&#8212;</span>
+    &nbsp;| <span id="cb_cname"></span>
+  </div>
+  <div id="scroll">
+
+    <!-- DASHBOARD -->
+    <div class="pnl on" id="pnl_dash">
+      <div id="installBanner">
+        <span>&#10515;</span>
+        <span style="flex:1">Add to home screen for offline use</span>
+        <button class="ibtn" onclick="doInstall()">Install</button>
+      </div>
+      <div class="drow">
+        <div class="dcard"><div class="dval" id="d_a">0</div><div class="dlbl">Form A Records</div></div>
+        <div class="dcard"><div class="dval" id="d_b">0</div><div class="dlbl">CPTED Records</div></div>
+        <div class="dcard"><div class="dval" id="d_p">0</div><div class="dlbl">Photos</div></div>
+        <div class="dcard"><div class="dval" id="d_i">0</div><div class="dlbl">Interviews</div></div>
+      </div>
+      <div class="card">
+        <div style="font-size:12px;color:#778;margin-bottom:8px">Current Context</div>
+        <div style="font-size:13px;color:#ccd;line-height:1.8" id="d_ctx">No context set — tap ⚙ Context to begin</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+        <div style="padding:10px 14px;background:#1a3a5a;border-radius:10px;text-align:center;flex:1"><div style="font-size:14px;font-weight:800;color:var(--fk)">Fort Kochi</div><div style="font-size:10px;color:#778">16 streets · Kerala</div></div>
+        <div style="padding:10px 14px;background:#3a2010;border-radius:10px;text-align:center;flex:1"><div style="font-size:14px;font-weight:800;color:var(--gt)">Georgetown</div><div style="font-size:10px;color:#778">10 streets · Chennai</div></div>
+        <div style="padding:10px 14px;background:#0a3030;border-radius:10px;text-align:center;flex:1"><div style="font-size:14px;font-weight:800;color:var(--wt)">White Town</div><div style="font-size:10px;color:#778">8 streets · Pondicherry</div></div>
+      </div>
+      <button class="btn gold" onclick="doExport()">&#8681; Export Excel</button>
+      <button class="btn sec" onclick="openCtx()">&#9881; Set Study Context</button>
+    </div>
+
+    <!-- FORM A -->
+    <div class="pnl" id="pnl_a">
+      <div class="card">
+        <h3>Street Environment</h3>
+        <label class="lbl">A1. Sidewalk Width (1=very narrow → 10=very wide)</label>
+        <div class="scrow" id="sc_sw"></div>
+        <label class="lbl" style="margin-top:12px">A2. Sidewalk Buffering (1=none → 10=excellent)</label>
+        <div class="scrow" id="sc_sb"></div>
+        <label class="lbl" style="margin-top:12px">A3. Tree Density (1=none → 10=dense canopy)</label>
+        <div class="scrow" id="sc_td"></div>
+        <label class="lbl" style="margin-top:12px">A4. Street Type</label>
+        <div class="mc" id="mc_st">
+          <div class="mco" onclick="mc(this,'st')">Arterial</div>
+          <div class="mco" onclick="mc(this,'st')">Collector</div>
+          <div class="mco" onclick="mc(this,'st')">Local</div>
+          <div class="mco" onclick="mc(this,'st')">Mixed-use corridor</div>
+          <div class="mco" onclick="mc(this,'st')">Pedestrian street</div>
+        </div>
+        <label class="lbl" style="margin-top:12px">A5. Land Use</label>
+        <div class="mc" id="mc_lu">
+          <div class="mco" onclick="mc(this,'lu')">Residential</div>
+          <div class="mco" onclick="mc(this,'lu')">Commercial</div>
+          <div class="mco" onclick="mc(this,'lu')">Mixed</div>
+          <div class="mco" onclick="mc(this,'lu')">Institutional</div>
+          <div class="mco" onclick="mc(this,'lu')">Industrial</div>
+          <div class="mco" onclick="mc(this,'lu')">Open space / Park</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Pedestrian Experience</h3>
+        <label class="lbl">A6. Crowding / Human Presence (1=empty → 10=very busy)</label>
+        <div class="scrow" id="sc_ch"></div>
+        <label class="lbl" style="margin-top:12px">A7. Perceived Walkability (1=very poor → 10=excellent)</label>
+        <div class="scrow" id="sc_pw"></div>
+        <label class="lbl" style="margin-top:12px">A8. Peak Period</label>
+        <div class="mc" id="mc_pk">
+          <div class="mco" onclick="mc(this,'pk')">Morning (6–10 am)</div>
+          <div class="mco" onclick="mc(this,'pk')">Midday (10 am–2 pm)</div>
+          <div class="mco" onclick="mc(this,'pk')">Afternoon (2–6 pm)</div>
+          <div class="mco" onclick="mc(this,'pk')">Evening (6–9 pm)</div>
+          <div class="mco" onclick="mc(this,'pk')">Night (9 pm+)</div>
+        </div>
+        <label class="lbl" style="margin-top:12px">A9. Weather</label>
+        <div class="mc" id="mc_wx">
+          <div class="mco" onclick="mc(this,'wx')">Clear / Sunny</div>
+          <div class="mco" onclick="mc(this,'wx')">Partly cloudy</div>
+          <div class="mco" onclick="mc(this,'wx')">Overcast</div>
+          <div class="mco" onclick="mc(this,'wx')">Light rain</div>
+          <div class="mco" onclick="mc(this,'wx')">Heavy rain</div>
+          <div class="mco" onclick="mc(this,'wx')">Hot (&gt;35°C)</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Network &amp; Safety</h3>
+        <label class="lbl">A10. Network Accessibility Index (1=disconnected → 10=highly connected)</label>
+        <div class="scrow" id="sc_nain"></div>
+        <label class="lbl" style="margin-top:12px">A11. Community Infrastructure (1=none → 10=excellent)</label>
+        <div class="scrow" id="sc_ci"></div>
+        <label class="lbl" style="margin-top:12px">A12. Physical Features — paving, kerbs, ramps (1=poor → 10=excellent)</label>
+        <div class="scrow" id="sc_pf"></div>
+        <label class="lbl" style="margin-top:12px">A13. Disability / Universal Access</label>
+        <div class="mc" id="mc_da">
+          <div class="mco" onclick="mc(this,'da')">Fully accessible</div>
+          <div class="mco" onclick="mc(this,'da')">Mostly accessible</div>
+          <div class="mco" onclick="mc(this,'da')">Partially accessible</div>
+          <div class="mco" onclick="mc(this,'da')">Not accessible</div>
+        </div>
+        <label class="lbl" style="margin-top:12px">A14. Crossing Quality</label>
+        <div class="mc" id="mc_cq">
+          <div class="mco" onclick="mc(this,'cq')">Signalised + curb cuts</div>
+          <div class="mco" onclick="mc(this,'cq')">Marked crossing only</div>
+          <div class="mco" onclick="mc(this,'cq')">Unmarked crossing</div>
+          <div class="mco" onclick="mc(this,'cq')">No formal crossing</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Conflict &amp; Dominance</h3>
+        <label class="lbl">A15. Dominance Width (1=pedestrian → 10=vehicle dominant)</label>
+        <div class="scrow" id="sc_dw"></div>
+        <label class="lbl" style="margin-top:12px">A16. Conflict Level — ped/vehicle (1=none → 10=severe)</label>
+        <div class="scrow" id="sc_co"></div>
+        <label class="lbl" style="margin-top:12px">A17. Traffic Volume</label>
+        <div class="mc" id="mc_tv">
+          <div class="mco" onclick="mc(this,'tv')">Very light (&lt;100 veh/hr)</div>
+          <div class="mco" onclick="mc(this,'tv')">Light (100–500)</div>
+          <div class="mco" onclick="mc(this,'tv')">Moderate (500–1000)</div>
+          <div class="mco" onclick="mc(this,'tv')">Heavy (1000–2000)</div>
+          <div class="mco" onclick="mc(this,'tv')">Very heavy (&gt;2000)</div>
+        </div>
+        <label class="lbl" style="margin-top:12px">A18. Pavement Condition</label>
+        <div class="mc" id="mc_pc">
+          <div class="mco" onclick="mc(this,'pc')">Excellent (no defects)</div>
+          <div class="mco" onclick="mc(this,'pc')">Good (minor cracks)</div>
+          <div class="mco" onclick="mc(this,'pc')">Fair (visible wear)</div>
+          <div class="mco" onclick="mc(this,'pc')">Poor (potholes / broken)</div>
+          <div class="mco" onclick="mc(this,'pc')">Very poor (hazardous)</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>GPS &amp; Notes</h3>
+        <label class="lbl">Observer Notes</label>
+        <textarea id="a_notes" rows="3" placeholder="Observations..."></textarea>
+        <button class="btn sec" style="margin-top:10px" onclick="doGPS('a')">&#x1F4CD; Capture GPS</button>
+        <div class="gpsst" id="gpsst_a"></div>
+        <input type="hidden" id="a_lat"><input type="hidden" id="a_lon">
+      </div>
+      <button class="btn" onclick="saveA()">&#10003; Save Form A Record</button>
+      <button class="btn sec" onclick="resetA()">&#8635; Reset Form</button>
+    </div>
+
+    <!-- FORM B CPTED -->
+    <div class="pnl" id="pnl_b">
+      <div class="score-banner">
+        <div>
+          <div style="font-size:10px;color:#778;margin-bottom:2px">CPTED Score</div>
+          <div class="score-big" id="cpted_score">--</div>
+        </div>
+        <div class="score-sub" id="cpted_dims">Rate items 1–6<br>Updates live as you tap</div>
+        <button class="btn sec" style="width:auto;margin:0;padding:6px 12px;font-size:11px" onclick="calcCPTED()">Recalc</button>
+      </div>
+      <div class="card">
+        <h3 style="color:#6ab0e8">NS — Natural Surveillance (30%)</h3>
+        <p style="font-size:11px;color:#778;margin-bottom:10px">Rate 1–6 (1=strongly disagree, 6=strongly agree)</p>
+        <div id="cpted_NS"></div>
+      </div>
+      <div class="card">
+        <h3 style="color:#8ab050">AC — Access Control (25%)</h3>
+        <p style="font-size:11px;color:#778;margin-bottom:10px">Rate 1–6</p>
+        <div id="cpted_AC"></div>
+      </div>
+      <div class="card">
+        <h3 style="color:#d09050">TD — Territorial Definition (25%)</h3>
+        <p style="font-size:11px;color:#778;margin-bottom:10px">Rate 1–6</p>
+        <div id="cpted_TD"></div>
+      </div>
+      <div class="card">
+        <h3 style="color:#b070d0">MT — Maintenance (20%)</h3>
+        <p style="font-size:11px;color:#778;margin-bottom:10px">Rate 1–6</p>
+        <div id="cpted_MT"></div>
+      </div>
+      <div class="card">
+        <h3>GPS &amp; Notes</h3>
+        <label class="lbl">Observer Notes</label>
+        <textarea id="b_notes" rows="3" placeholder="CPTED observations..."></textarea>
+        <button class="btn sec" style="margin-top:10px" onclick="doGPS('b')">&#x1F4CD; Capture GPS</button>
+        <div class="gpsst" id="gpsst_b"></div>
+        <input type="hidden" id="b_lat"><input type="hidden" id="b_lon">
+      </div>
+      <button class="btn" onclick="saveB()">&#10003; Save CPTED Record</button>
+      <button class="btn sec" onclick="resetB()">&#8635; Reset Form</button>
+    </div>
+
+    <!-- PHOTO -->
+    <div class="pnl" id="pnl_p">
+      <div class="card">
+        <h3>Photo Category</h3>
+        <div class="mc" id="mc_pcat">
+          <div class="mco" onclick="mc(this,'pcat')">Street view / general</div>
+          <div class="mco" onclick="mc(this,'pcat')">Sidewalk detail</div>
+          <div class="mco" onclick="mc(this,'pcat')">Crossing / intersection</div>
+          <div class="mco" onclick="mc(this,'pcat')">CPTED feature</div>
+          <div class="mco" onclick="mc(this,'pcat')">Hazard / defect</div>
+          <div class="mco" onclick="mc(this,'pcat')">Heritage element</div>
+          <div class="mco" onclick="mc(this,'pcat')">Street furniture</div>
+          <div class="mco" onclick="mc(this,'pcat')">Greenery / trees</div>
+          <div class="mco" onclick="mc(this,'pcat')">Other</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Take / Upload Photos</h3>
+        <input type="file" id="photoIn" accept="image/*" capture="environment" multiple onchange="addPhotos(this)" style="margin-top:4px;color:#aab;font-size:13px">
+        <div class="pgrid" id="pgrid"></div>
+        <div id="photo_count" style="font-size:11px;color:#778;margin-top:6px">No photos added</div>
+      </div>
+      <div class="card">
+        <h3>GPS &amp; Notes</h3>
+        <button class="btn sec" onclick="doGPS('p')">&#x1F4CD; Capture GPS</button>
+        <div class="gpsst" id="gpsst_p"></div>
+        <input type="hidden" id="p_lat"><input type="hidden" id="p_lon">
+        <label class="lbl" style="margin-top:12px">Notes</label>
+        <textarea id="p_notes" rows="2" placeholder="Photo notes..."></textarea>
+      </div>
+      <button class="btn" onclick="saveP()">&#10003; Save Photo Record</button>
+      <button class="btn sec" onclick="resetP()">&#8635; Reset</button>
+    </div>
+
+    <!-- INTERVIEW -->
+    <div class="pnl" id="pnl_i">
+      <div class="card">
+        <h3>Respondent Profile</h3>
+        <div class="iqc">
+          <div class="iqq">IQ1. Gender</div>
+          <div class="iqo" onclick="iq(this,'gender','Male')"><div class="sq"></div>Male</div>
+          <div class="iqo" onclick="iq(this,'gender','Female')"><div class="sq"></div>Female</div>
+          <div class="iqo" onclick="iq(this,'gender','Non-binary')"><div class="sq"></div>Non-binary</div>
+          <div class="iqo" onclick="iq(this,'gender','Prefer not to say')"><div class="sq"></div>Prefer not to say</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ2. Age Group</div>
+          <div class="iqo" onclick="iq(this,'age','15-24')"><div class="sq"></div>15–24</div>
+          <div class="iqo" onclick="iq(this,'age','25-34')"><div class="sq"></div>25–34</div>
+          <div class="iqo" onclick="iq(this,'age','35-49')"><div class="sq"></div>35–49</div>
+          <div class="iqo" onclick="iq(this,'age','50-64')"><div class="sq"></div>50–64</div>
+          <div class="iqo" onclick="iq(this,'age','65+')"><div class="sq"></div>65+</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ3. Mobility aid?</div>
+          <div class="iqo" onclick="iq(this,'mob','None')"><div class="sq"></div>None</div>
+          <div class="iqo" onclick="iq(this,'mob','Walking stick')"><div class="sq"></div>Walking stick / crutch</div>
+          <div class="iqo" onclick="iq(this,'mob','Wheelchair')"><div class="sq"></div>Wheelchair</div>
+          <div class="iqo" onclick="iq(this,'mob','Pram/stroller')"><div class="sq"></div>Pram / stroller</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Walking Behaviour</h3>
+        <div class="iqc">
+          <div class="iqq">IQ4. How often do you walk on this street?</div>
+          <div class="iqo" onclick="iq(this,'freq','Daily')"><div class="sq"></div>Daily</div>
+          <div class="iqo" onclick="iq(this,'freq','Several times/week')"><div class="sq"></div>Several times/week</div>
+          <div class="iqo" onclick="iq(this,'freq','Weekly')"><div class="sq"></div>Weekly</div>
+          <div class="iqo" onclick="iq(this,'freq','Monthly')"><div class="sq"></div>Monthly</div>
+          <div class="iqo" onclick="iq(this,'freq','Rarely')"><div class="sq"></div>Rarely / first time</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ5. Primary trip purpose</div>
+          <div class="iqo" onclick="iq(this,'purp','Work/school')"><div class="sq"></div>Work / school</div>
+          <div class="iqo" onclick="iq(this,'purp','Shopping')"><div class="sq"></div>Shopping / errands</div>
+          <div class="iqo" onclick="iq(this,'purp','Recreation')"><div class="sq"></div>Recreation / exercise</div>
+          <div class="iqo" onclick="iq(this,'purp','Social')"><div class="sq"></div>Social / visiting</div>
+          <div class="iqo" onclick="iq(this,'purp','Transit')"><div class="sq"></div>Transit connection</div>
+          <div class="iqo" onclick="iq(this,'purp','Other')"><div class="sq"></div>Other</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ6. Usual arrival mode</div>
+          <div class="iqo" onclick="iq(this,'mode','Walk')"><div class="sq"></div>Walk from home</div>
+          <div class="iqo" onclick="iq(this,'mode','Bus/transit')"><div class="sq"></div>Bus / transit</div>
+          <div class="iqo" onclick="iq(this,'mode','Car')"><div class="sq"></div>Car drop-off</div>
+          <div class="iqo" onclick="iq(this,'mode','Bicycle')"><div class="sq"></div>Bicycle</div>
+          <div class="iqo" onclick="iq(this,'mode','Auto-rickshaw')"><div class="sq"></div>Auto-rickshaw</div>
+          <div class="iqo" onclick="iq(this,'mode','Other')"><div class="sq"></div>Other</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Perceptions (1–10)</h3>
+        <label class="lbl">IQ7. Overall safety feeling (1=very unsafe → 10=very safe)</label>
+        <div class="scrow" id="sc_iq7"></div>
+        <label class="lbl" style="margin-top:12px">IQ8. Comfort walking here (1=very uncomfortable → 10=very comfortable)</label>
+        <div class="scrow" id="sc_iq8"></div>
+        <label class="lbl" style="margin-top:12px">IQ9. Satisfaction with street quality (1=very dissatisfied → 10=very satisfied)</label>
+        <div class="scrow" id="sc_iq9"></div>
+        <div class="iqc" style="margin-top:12px">
+          <div class="iqq">IQ10. What improvements are most needed? <em>(select all that apply)</em></div>
+          <div class="iqo" onclick="iqm(this,'Better footpath','q10')"><div class="sq"></div>Better footpath / sidewalk</div>
+          <div class="iqo" onclick="iqm(this,'More shade/trees','q10')"><div class="sq"></div>More shade / trees</div>
+          <div class="iqo" onclick="iqm(this,'Better lighting','q10')"><div class="sq"></div>Better lighting</div>
+          <div class="iqo" onclick="iqm(this,'Safer crossings','q10')"><div class="sq"></div>Safer crossings</div>
+          <div class="iqo" onclick="iqm(this,'Reduced traffic speed','q10')"><div class="sq"></div>Reduced traffic speed</div>
+          <div class="iqo" onclick="iqm(this,'Street furniture','q10')"><div class="sq"></div>Street furniture / rest areas</div>
+          <div class="iqo" onclick="iqm(this,'Cleaner environment','q10')"><div class="sq"></div>Cleaner environment</div>
+          <div class="iqo" onclick="iqm(this,'Better security','q10')"><div class="sq"></div>Better security</div>
+          <div class="iqo" onclick="iqm(this,'Accessible ramps','q10')"><div class="sq"></div>Accessible ramps / kerb cuts</div>
+          <div class="iqo" onclick="iqm(this,'Nothing - satisfied','q10')"><div class="sq"></div>Nothing — satisfied as-is</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Threshold &amp; Place Experience</h3>
+        <div class="iqc">
+          <div class="iqq">IQ11. How do you experience the transition from this street to adjacent spaces?</div>
+          <div class="iqo" onclick="iq(this,'threshold','Seamless / well-connected')"><div class="sq"></div>Seamless / well-connected</div>
+          <div class="iqo" onclick="iq(this,'threshold','Slightly abrupt')"><div class="sq"></div>Slightly abrupt</div>
+          <div class="iqo" onclick="iq(this,'threshold','Very abrupt / hostile')"><div class="sq"></div>Very abrupt / hostile</div>
+          <div class="iqo" onclick="iq(this,'threshold','Not applicable')"><div class="sq"></div>Not applicable</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ12. How enclosed does this street feel?</div>
+          <div class="iqo" onclick="iq(this,'enclosure','Very enclosed / tunnel-like')"><div class="sq"></div>Very enclosed / tunnel-like</div>
+          <div class="iqo" onclick="iq(this,'enclosure','Moderately enclosed')"><div class="sq"></div>Moderately enclosed</div>
+          <div class="iqo" onclick="iq(this,'enclosure','Open / exposed')"><div class="sq"></div>Open / exposed</div>
+          <div class="iqo" onclick="iq(this,'enclosure','Varied / changes along street')"><div class="sq"></div>Varied / changes along street</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ13. Do you feel a sense of belonging on this street?</div>
+          <div class="iqo" onclick="iq(this,'belonging','Strongly yes')"><div class="sq"></div>Strongly yes</div>
+          <div class="iqo" onclick="iq(this,'belonging','Somewhat yes')"><div class="sq"></div>Somewhat yes</div>
+          <div class="iqo" onclick="iq(this,'belonging','Neutral')"><div class="sq"></div>Neutral</div>
+          <div class="iqo" onclick="iq(this,'belonging','Somewhat no')"><div class="sq"></div>Somewhat no</div>
+          <div class="iqo" onclick="iq(this,'belonging','Strongly no')"><div class="sq"></div>Strongly no</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ14. How often do you experience conflict with vehicles here?</div>
+          <div class="iqo" onclick="iq(this,'veh_conflict','Never')"><div class="sq"></div>Never</div>
+          <div class="iqo" onclick="iq(this,'veh_conflict','Rarely')"><div class="sq"></div>Rarely</div>
+          <div class="iqo" onclick="iq(this,'veh_conflict','Sometimes')"><div class="sq"></div>Sometimes</div>
+          <div class="iqo" onclick="iq(this,'veh_conflict','Often')"><div class="sq"></div>Often</div>
+          <div class="iqo" onclick="iq(this,'veh_conflict','Always')"><div class="sq"></div>Always / every trip</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Street Use &amp; Environment</h3>
+        <div class="iqc">
+          <div class="iqq">IQ15. How long do you typically spend on this street per trip?</div>
+          <div class="iqo" onclick="iq(this,'dwell','Less than 5 min')"><div class="sq"></div>Less than 5 minutes</div>
+          <div class="iqo" onclick="iq(this,'dwell','5-15 min')"><div class="sq"></div>5–15 minutes</div>
+          <div class="iqo" onclick="iq(this,'dwell','15-30 min')"><div class="sq"></div>15–30 minutes</div>
+          <div class="iqo" onclick="iq(this,'dwell','More than 30 min')"><div class="sq"></div>More than 30 minutes</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ16. How familiar are you with this street?</div>
+          <div class="iqo" onclick="iq(this,'familiarity','Very familiar - daily')"><div class="sq"></div>Very familiar — use daily</div>
+          <div class="iqo" onclick="iq(this,'familiarity','Familiar - regularly')"><div class="sq"></div>Familiar — use regularly</div>
+          <div class="iqo" onclick="iq(this,'familiarity','Somewhat familiar')"><div class="sq"></div>Somewhat familiar</div>
+          <div class="iqo" onclick="iq(this,'familiarity','Unfamiliar - passing through')"><div class="sq"></div>Unfamiliar — passing through</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ17. How adequate is street lighting at night?</div>
+          <div class="iqo" onclick="iq(this,'lighting','Very adequate / safe at night')"><div class="sq"></div>Very adequate / feel safe at night</div>
+          <div class="iqo" onclick="iq(this,'lighting','Adequate')"><div class="sq"></div>Adequate</div>
+          <div class="iqo" onclick="iq(this,'lighting','Insufficient / dark spots')"><div class="sq"></div>Insufficient / some dark spots</div>
+          <div class="iqo" onclick="iq(this,'lighting','Very poor / avoid at night')"><div class="sq"></div>Very poor / avoid at night</div>
+          <div class="iqo" onclick="iq(this,'lighting','Never use at night')"><div class="sq"></div>Never use at night</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ18. How would you rate the shade and thermal comfort?</div>
+          <div class="iqo" onclick="iq(this,'thermal','Very comfortable - ample shade')"><div class="sq"></div>Very comfortable — ample shade</div>
+          <div class="iqo" onclick="iq(this,'thermal','Comfortable')"><div class="sq"></div>Comfortable</div>
+          <div class="iqo" onclick="iq(this,'thermal','Sometimes uncomfortable')"><div class="sq"></div>Sometimes uncomfortable</div>
+          <div class="iqo" onclick="iq(this,'thermal','Very hot / no shade')"><div class="sq"></div>Very hot / no shade</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ19. Social interactions observed here <em>(select all that apply)</em></div>
+          <div class="iqo" onclick="iqm(this,'Casual greetings','q19')"><div class="sq"></div>Casual greetings with regulars</div>
+          <div class="iqo" onclick="iqm(this,'Social gatherings','q19')"><div class="sq"></div>Social gatherings / lingering</div>
+          <div class="iqo" onclick="iqm(this,'Street vendors','q19')"><div class="sq"></div>Street vendors / hawkers</div>
+          <div class="iqo" onclick="iqm(this,'Children playing','q19')"><div class="sq"></div>Children playing</div>
+          <div class="iqo" onclick="iqm(this,'Elderly users','q19')"><div class="sq"></div>Elderly users present</div>
+          <div class="iqo" onclick="iqm(this,'No interaction','q19')"><div class="sq"></div>No interaction — pass through only</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ20. What best describes the overall character of this street?</div>
+          <div class="iqo" onclick="iq(this,'character','Vibrant and active')"><div class="sq"></div>Vibrant and active</div>
+          <div class="iqo" onclick="iq(this,'character','Quiet and residential')"><div class="sq"></div>Quiet and residential</div>
+          <div class="iqo" onclick="iq(this,'character','Busy and stressful')"><div class="sq"></div>Busy and stressful</div>
+          <div class="iqo" onclick="iq(this,'character','Neglected / run-down')"><div class="sq"></div>Neglected / run-down</div>
+          <div class="iqo" onclick="iq(this,'character','Heritage / historic')"><div class="sq"></div>Heritage / historic character</div>
+          <div class="iqo" onclick="iq(this,'character','Mixed / transitional')"><div class="sq"></div>Mixed / transitional</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Walkability &amp; Safety Barriers</h3>
+        <div class="iqc">
+          <div class="iqq">IQ21. Main barrier to walking here <em>(select all that apply)</em></div>
+          <div class="iqo" onclick="iqm(this,'Narrow/blocked footpath','q21')"><div class="sq"></div>Narrow or blocked footpath</div>
+          <div class="iqo" onclick="iqm(this,'Fast-moving traffic','q21')"><div class="sq"></div>Fast-moving / heavy traffic</div>
+          <div class="iqo" onclick="iqm(this,'No shade/heat','q21')"><div class="sq"></div>No shade / excessive heat</div>
+          <div class="iqo" onclick="iqm(this,'Poor pavement','q21')"><div class="sq"></div>Broken / uneven pavement</div>
+          <div class="iqo" onclick="iqm(this,'Illegal parking on path','q21')"><div class="sq"></div>Motorcycles / cars on footpath</div>
+          <div class="iqo" onclick="iqm(this,'Inadequate crossings','q21')"><div class="sq"></div>Inadequate pedestrian crossings</div>
+          <div class="iqo" onclick="iqm(this,'Crime/safety fear','q21')"><div class="sq"></div>Fear of crime or harassment</div>
+          <div class="iqo" onclick="iqm(this,'No barrier','q21')"><div class="sq"></div>No barrier — comfortable to walk</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ22. How safe do you feel from crime or harassment?</div>
+          <div class="iqo" onclick="iq(this,'crime_safety','Very safe')"><div class="sq"></div>Very safe</div>
+          <div class="iqo" onclick="iq(this,'crime_safety','Mostly safe')"><div class="sq"></div>Mostly safe</div>
+          <div class="iqo" onclick="iq(this,'crime_safety','Somewhat unsafe')"><div class="sq"></div>Somewhat unsafe</div>
+          <div class="iqo" onclick="iq(this,'crime_safety','Unsafe')"><div class="sq"></div>Unsafe</div>
+          <div class="iqo" onclick="iq(this,'crime_safety','Very unsafe / avoid')"><div class="sq"></div>Very unsafe — avoid if possible</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ23. Are there adequate places to rest or wait?</div>
+          <div class="iqo" onclick="iq(this,'rest','Many benches / shelters')"><div class="sq"></div>Yes — many benches / shelters</div>
+          <div class="iqo" onclick="iq(this,'rest','Some seating')"><div class="sq"></div>Some seating available</div>
+          <div class="iqo" onclick="iq(this,'rest','Very few')"><div class="sq"></div>Very few / inadequate</div>
+          <div class="iqo" onclick="iq(this,'rest','None')"><div class="sq"></div>None at all</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Heritage, Identity &amp; Environment</h3>
+        <div class="iqc">
+          <div class="iqq">IQ24. Does this street have a distinct heritage or cultural identity?</div>
+          <div class="iqo" onclick="iq(this,'heritage','Strong heritage identity')"><div class="sq"></div>Yes — strong heritage identity</div>
+          <div class="iqo" onclick="iq(this,'heritage','Some heritage elements')"><div class="sq"></div>Some heritage elements present</div>
+          <div class="iqo" onclick="iq(this,'heritage','Little heritage')"><div class="sq"></div>Little recognisable heritage</div>
+          <div class="iqo" onclick="iq(this,'heritage','No heritage character')"><div class="sq"></div>No — generic character</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ25. How clean and well-maintained is this street?</div>
+          <div class="iqo" onclick="iq(this,'maintenance','Very clean / well maintained')"><div class="sq"></div>Very clean / well maintained</div>
+          <div class="iqo" onclick="iq(this,'maintenance','Mostly clean')"><div class="sq"></div>Mostly clean</div>
+          <div class="iqo" onclick="iq(this,'maintenance','Somewhat littered')"><div class="sq"></div>Somewhat littered / neglected</div>
+          <div class="iqo" onclick="iq(this,'maintenance','Very dirty / poorly maintained')"><div class="sq"></div>Very dirty / poorly maintained</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ26. Is green infrastructure (trees, planters) adequate here?</div>
+          <div class="iqo" onclick="iq(this,'greenery','Excellent - abundant')"><div class="sq"></div>Excellent — abundant and well-kept</div>
+          <div class="iqo" onclick="iq(this,'greenery','Adequate')"><div class="sq"></div>Adequate</div>
+          <div class="iqo" onclick="iq(this,'greenery','Insufficient')"><div class="sq"></div>Insufficient</div>
+          <div class="iqo" onclick="iq(this,'greenery','None')"><div class="sq"></div>None / bare and exposed</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Access &amp; Connectivity</h3>
+        <div class="iqc">
+          <div class="iqq">IQ27. How easy is it to access public transit from this street?</div>
+          <div class="iqo" onclick="iq(this,'transit_access','Very easy - stop nearby')"><div class="sq"></div>Very easy — stop within 5 min walk</div>
+          <div class="iqo" onclick="iq(this,'transit_access','Easy - short walk')"><div class="sq"></div>Easy — short walk to stop</div>
+          <div class="iqo" onclick="iq(this,'transit_access','Difficult - long walk')"><div class="sq"></div>Difficult — long walk required</div>
+          <div class="iqo" onclick="iq(this,'transit_access','No transit nearby')"><div class="sq"></div>No transit nearby</div>
+          <div class="iqo" onclick="iq(this,'transit_access','Do not use transit')"><div class="sq"></div>Do not use public transit</div>
+        </div>
+        <div class="iqc">
+          <div class="iqq">IQ28. Pedestrian–cyclist conflict on this street?</div>
+          <div class="iqo" onclick="iq(this,'ped_cycle','No conflict - separated')"><div class="sq"></div>No conflict — fully separated</div>
+          <div class="iqo" onclick="iq(this,'ped_cycle','Minor occasional conflict')"><div class="sq"></div>Minor / occasional conflict</div>
+          <div class="iqo" onclick="iq(this,'ped_cycle','Regular conflict')"><div class="sq"></div>Regular conflict / unsafe</div>
+          <div class="iqo" onclick="iq(this,'ped_cycle','No cyclists present')"><div class="sq"></div>No cyclists present</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Open Responses</h3>
+        <label class="lbl">IQ29. Biggest walking challenge on this street</label>
+        <textarea id="i_q11" rows="3" placeholder="Respondent answer..."></textarea>
+        <label class="lbl" style="margin-top:12px">IQ30. Suggestions for improvement</label>
+        <textarea id="i_q12" rows="3" placeholder="Respondent answer..."></textarea>
+        <label class="lbl" style="margin-top:12px">Observer notes</label>
+        <textarea id="i_notes" rows="2" placeholder="Context notes..."></textarea>
+      </div>
+      <button class="btn" onclick="saveI()">&#10003; Save Interview Record</button>
+      <button class="btn sec" onclick="resetI()">&#8635; Reset Form</button>
+    </div>
+
+    <!-- DATABASE -->
+    <div class="pnl" id="pnl_db">
+      <div class="ftab">
+        <button class="on" onclick="renderDB('A',this)">Form A</button>
+        <button onclick="renderDB('B',this)">CPTED</button>
+        <button onclick="renderDB('P',this)">Photos</button>
+        <button onclick="renderDB('I',this)">Interviews</button>
+      </div>
+      <div id="db_list"></div>
+      <div class="div"></div>
+      <button class="btn gold" onclick="doExport()">&#8681; Export Excel</button>
+      <button class="btn danger" style="margin-top:8px" onclick="clearAll()">&#128465; Clear All Data</button>
+    </div>
+
+  </div><!-- /scroll -->
+
+  <!-- TABS -->
+  <div id="tabbar">
+    <button class="tb on" onclick="goTab('dash')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dash
+    </button>
+    <button class="tb" onclick="goTab('a')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Form A
+    </button>
+    <button class="tb" onclick="goTab('b')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      CPTED
+    </button>
+    <button class="tb" onclick="goTab('p')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3"/><path d="M9 6V4h6v2"/></svg>
+      Photo
+    </button>
+    <button class="tb" onclick="goTab('i')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Interview
+    </button>
+    <button class="tb" onclick="goTab('db')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      DB
+    </button>
+  </div>
+
+  <!-- CONTEXT MODAL -->
+  <div class="overlay" id="ctx_overlay">
+    <div class="modal">
+      <h2>&#9881; Study Context</h2>
+      <div class="mrow">
+        <label>City</label>
+        <div class="city-pick" id="mc_city">
+          <div class="city-btn fk" onclick="cityPick(this,'FK')">Fort Kochi (FK)</div>
+          <div class="city-btn gt" onclick="cityPick(this,'GT')">Georgetown, Chennai (GT)</div>
+          <div class="city-btn wt" onclick="cityPick(this,'WT')">White Town, Pondicherry (WT)</div>
+        </div>
+      </div>
+      <div class="mrow">
+        <label>Collector Name</label>
+        <input type="text" id="ctx_cname" placeholder="Your name">
+      </div>
+      <div class="mrow">
+        <label>Street</label>
+        <select id="ctx_street"><option value="">-- select city first --</option></select>
+      </div>
+      <div class="mrow">
+        <label>Segment #</label>
+        <input type="number" id="ctx_seg" min="1" placeholder="e.g. 3">
+      </div>
+      <button class="btn" onclick="saveCtx()">Save Context</button>
+      <button class="btn sec" style="margin-top:8px" onclick="closeCtx()">Cancel</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+var STREETS={
+  FK:[
+    {id:'FK-01',name:'Bazaar Road',quarter:'Fort Kochi',segs:28},
+    {id:'FK-02',name:'Rose Street',quarter:'Fort Kochi',segs:22},
+    {id:'FK-03',name:'Napier Street',quarter:'Fort Kochi',segs:19},
+    {id:'FK-04',name:'Princess Street',quarter:'Fort Kochi',segs:26},
+    {id:'FK-05',name:'Calvathy Road',quarter:'Fort Kochi',segs:18},
+    {id:'FK-06',name:'Quiros Street',quarter:'Fort Kochi',segs:14},
+    {id:'FK-07',name:'Burger Street',quarter:'Fort Kochi',segs:16},
+    {id:'FK-08',name:'Lily Street',quarter:'Fort Kochi',segs:12},
+    {id:'FK-09',name:'Ridsdale Road',quarter:'Fort Kochi',segs:21},
+    {id:'FK-10',name:'Church Road',quarter:'Fort Kochi',segs:24},
+    {id:'FK-11',name:'Tower Road',quarter:'Fort Kochi',segs:20},
+    {id:'FK-12',name:'River Road',quarter:'Fort Kochi',segs:18},
+    {id:'FK-13',name:'Jew Town Road',quarter:'Mattancherry',segs:23},
+    {id:'FK-14',name:'Synagogue Lane',quarter:'Mattancherry',segs:15},
+    {id:'FK-15',name:'Palace Road',quarter:'Mattancherry',segs:19},
+    {id:'FK-16',name:'Boat Jetty Road',quarter:'Ernakulam',segs:21}
+  ],
+  GT:[
+    {id:'GT-01',name:'Muthialpet High Road',quarter:'Muthialpet',segs:36},
+    {id:'GT-02',name:'Govindappa Naicken St',quarter:'Parrys Corner',segs:31},
+    {id:'GT-03',name:'Rajaji Salai',quarter:'Fort St George',segs:28},
+    {id:'GT-04',name:'Armenian Street',quarter:'Armenian Qtr',segs:24},
+    {id:'GT-05',name:'Coral Merchant Street',quarter:'Parrys Corner',segs:33},
+    {id:'GT-06',name:'Mannady Street',quarter:'Mannady',segs:27},
+    {id:'GT-07',name:'Aringnar Anna Salai',quarter:'Broadway',segs:22},
+    {id:'GT-08',name:'Nyniappa Maistry Street',quarter:'Flower Bazaar',segs:34},
+    {id:'GT-09',name:'Netaji SC Bose Road',quarter:'China Bazaar',segs:36},
+    {id:'GT-10',name:'China Bazaar Road',quarter:'China Bazaar',segs:28}
+  ],
+  WT:[
+    {id:'WT-01',name:'Rue de la Marine',quarter:'Seafront',segs:34},
+    {id:'WT-02',name:'Rue Dumas',quarter:'Core Grid',segs:31},
+    {id:'WT-03',name:'Rue Suffren',quarter:'Core Grid',segs:28},
+    {id:'WT-04',name:'Rue Romain Rolland',quarter:'Core Grid',segs:26},
+    {id:'WT-05',name:'Rue Laval',quarter:'North Grid',segs:24},
+    {id:'WT-06',name:'Rue Bussy',quarter:'South Grid',segs:29},
+    {id:'WT-07',name:'Goubert Avenue',quarter:'Seafront',segs:32},
+    {id:'WT-08',name:'Nehru Street',quarter:'Core Grid',segs:28}
+  ]
+};
+
+var CPTED_ITEMS=[
+  {dim:'NS',q:'NS1. Clear sightlines along street'},
+  {dim:'NS',q:'NS2. No hidden recesses or alcoves'},
+  {dim:'NS',q:'NS3. Active building frontages'},
+  {dim:'NS',q:'NS4. Windows overlooking street'},
+  {dim:'NS',q:'NS5. Good lighting at night'},
+  {dim:'NS',q:'NS6. Unobstructed lamp poles'},
+  {dim:'NS',q:'NS7. Low vegetation maintaining visibility'},
+  {dim:'NS',q:'NS8. CCTV cameras present and visible'},
+  {dim:'NS',q:'NS9. Natural eyes-on-street activity'},
+  {dim:'NS',q:'NS10. No blind spots near entrances'},
+  {dim:'NS',q:'NS11. Well-lit pedestrian crossings'},
+  {dim:'NS',q:'NS12. Transparent shop fronts'},
+  {dim:'NS',q:'NS13. Visibility from bus stops'},
+  {dim:'NS',q:'NS14. Mirror/reflective aids at corners'},
+  {dim:'AC',q:'AC1. Defined pedestrian pathways'},
+  {dim:'AC',q:'AC2. Clear entry/exit points'},
+  {dim:'AC',q:'AC3. Barriers separate ped/vehicle'},
+  {dim:'AC',q:'AC4. Restricted vehicle access where appropriate'},
+  {dim:'AC',q:'AC5. Wayfinding signage present'},
+  {dim:'AC',q:'AC6. No unauthorised shortcuts'},
+  {dim:'AC',q:'AC7. Gating/fencing appropriate'},
+  {dim:'TD',q:'TD1. Clear public/private boundaries'},
+  {dim:'TD',q:'TD2. Maintained street furniture'},
+  {dim:'TD',q:'TD3. Low graffiti / vandalism'},
+  {dim:'TD',q:'TD4. Well-kept gardens/planters'},
+  {dim:'TD',q:'TD5. Community murals or art'},
+  {dim:'TD',q:'TD6. Signage indicating ownership'},
+  {dim:'TD',q:'TD7. Absence of derelict buildings'},
+  {dim:'MT',q:'MT1. Clean footpath / no litter'},
+  {dim:'MT',q:'MT2. No damaged pavement'},
+  {dim:'MT',q:'MT3. Street furniture intact'},
+  {dim:'MT',q:'MT4. Working street lights'},
+  {dim:'MT',q:'MT5. Clear road markings'},
+  {dim:'MT',q:'MT6. Bins present and not overflowing'},
+  {dim:'MT',q:'MT7. Trees trimmed / not obstructing'},
+  {dim:'MT',q:'MT8. Drains clear / no flooding'},
+  {dim:'MT',q:'MT9. No illegal dumping'},
+  {dim:'MT',q:'MT10. Footpath free of obstacles'},
+  {dim:'MT',q:'MT11. Signage legible and maintained'},
+  {dim:'MT',q:'MT12. No broken glass on path'},
+  {dim:'MT',q:'MT13. No abandoned vehicles'},
+  {dim:'MT',q:'MT14. Regular maintenance evidence'}
+];
+
+var DB={A:[],B:[],P:[],I:[]};
+var CTX={city:'',cname:'',street:'',sname:'',seg:''};
+var PHOTOS=[];
+var Q10sel=[];
+var Q19sel=[];
+var Q21sel=[];
+var QAN={};
+var deferPWA=null;
+var _dbFilter='A';
+var SC_IDS=['sw','sb','td','ch','pw','nain','ci','pf','dw','co','iq7','iq8','iq9'];
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,5);}
+function ts(){return new Date().toISOString().replace('T',' ').substr(0,19);}
+function toast(msg,err){
+  var t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.background=err?'#c0392b':'#1a6fc4';
+  t.classList.add('on');
+  clearTimeout(t._tid);
+  t._tid=setTimeout(function(){t.classList.remove('on');},2800);
+}
+function dbSave(){try{localStorage.setItem('ta_db',JSON.stringify(DB));}catch(e){}}
+function dbLoad(){try{var s=localStorage.getItem('ta_db');if(s)DB=JSON.parse(s);}catch(e){}}
+function ctxSaveLocal(){try{localStorage.setItem('ta_ctx',JSON.stringify(CTX));}catch(e){}}
+function ctxLoad(){try{var s=localStorage.getItem('ta_ctx');if(s){CTX=JSON.parse(s);ctxBarUpdate();}}catch(e){}}
+
+function goTab(id){
+  var pnls=document.querySelectorAll('.pnl');
+  for(var i=0;i<pnls.length;i++)pnls[i].classList.remove('on');
+  var tbs=document.querySelectorAll('.tb');
+  for(var i=0;i<tbs.length;i++)tbs[i].classList.remove('on');
+  document.getElementById('pnl_'+id).classList.add('on');
+  var tabs=['dash','a','b','p','i','db'];
+  var tidx=tabs.indexOf(id);
+  if(tidx>=0)tbs[tidx].classList.add('on');
+  document.getElementById('scroll').scrollTop=0;
+  if(id==='db')renderDB(_dbFilter);
+  if(id==='dash')dashUpdate();
+}
+
+function buildScales(){
+  for(var i=0;i<SC_IDS.length;i++){
+    var id=SC_IDS[i];
+    var el=document.getElementById('sc_'+id);
+    if(!el)continue;
+    el.innerHTML='';
+    for(var v=1;v<=10;v++){
+      var btn=document.createElement('button');
+      btn.className='sc';
+      btn.textContent=v;
+      btn.setAttribute('data-grp',id);
+      btn.setAttribute('data-val',v);
+      btn.onclick=(function(b,g){return function(){scSel(g,b);};})(btn,id);
+      el.appendChild(btn);
+    }
+  }
+}
+function scSel(grp,btn){
+  var parent=document.getElementById('sc_'+grp);
+  if(!parent)return;
+  var btns=parent.querySelectorAll('.sc');
+  for(var i=0;i<btns.length;i++)btns[i].classList.remove('on');
+  if(btn)btn.classList.add('on');
+}
+function scGet(grp){
+  var parent=document.getElementById('sc_'+grp);
+  if(!parent)return null;
+  var on=parent.querySelector('.sc.on');
+  return on?parseInt(on.getAttribute('data-val')):null;
+}
+function scReset(ids){
+  var list=ids||SC_IDS;
+  for(var i=0;i<list.length;i++){
+    var parent=document.getElementById('sc_'+list[i]);
+    if(!parent)continue;
+    var btns=parent.querySelectorAll('.sc');
+    for(var j=0;j<btns.length;j++)btns[j].classList.remove('on');
+  }
+}
+
+function mc(el,grp){
+  var parent=document.getElementById('mc_'+grp);
+  if(!parent)return;
+  var opts=parent.querySelectorAll('.mco');
+  for(var i=0;i<opts.length;i++)opts[i].classList.remove('on');
+  el.classList.add('on');
+}
+function mcGet(grp){
+  var parent=document.getElementById('mc_'+grp);
+  if(!parent)return'';
+  var on=parent.querySelector('.mco.on');
+  return on?on.textContent.trim():'';
+}
+function mcReset(grps){
+  for(var i=0;i<grps.length;i++){
+    var parent=document.getElementById('mc_'+grps[i]);
+    if(!parent)continue;
+    var opts=parent.querySelectorAll('.mco');
+    for(var j=0;j<opts.length;j++)opts[j].classList.remove('on');
+  }
+}
+
+function iq(el,key,val){
+  var parent=el.parentNode;
+  var opts=parent.querySelectorAll('.iqo');
+  for(var i=0;i<opts.length;i++)opts[i].classList.remove('on');
+  el.classList.add('on');
+  QAN[key]=val;
+}
+function iqm(el,val,arr){
+  el.classList.toggle('on');
+  var target=arr==='q19'?Q19sel:arr==='q21'?Q21sel:Q10sel;
+  var idx=target.indexOf(val);
+  if(el.classList.contains('on')){if(idx<0)target.push(val);}
+  else{if(idx>=0)target.splice(idx,1);}
+}
+function iqReset(){
+  QAN={};Q10sel=[];Q19sel=[];Q21sel=[];
+  var opts=document.querySelectorAll('#pnl_i .iqo.on');
+  for(var i=0;i<opts.length;i++)opts[i].classList.remove('on');
+  scReset(['iq7','iq8','iq9']);
+}
+
+function buildCPTED(){
+  var dims=['NS','AC','TD','MT'];
+  for(var d=0;d<dims.length;d++){
+    var dim=dims[d];
+    var cont=document.getElementById('cpted_'+dim);
+    if(!cont)continue;
+    cont.innerHTML='';
+    for(var i=0;i<CPTED_ITEMS.length;i++){
+      var item=CPTED_ITEMS[i];
+      if(item.dim!==dim)continue;
+      var div=document.createElement('div');
+      div.className='ci';
+      div.setAttribute('data-idx',i);
+      var head=document.createElement('div');
+      head.className='ci-head';
+      var dtag=document.createElement('span');
+      dtag.className='ci-dim dim-'+dim;
+      dtag.textContent=dim;
+      var q=document.createElement('span');
+      q.className='ciq';
+      q.textContent=item.q;
+      head.appendChild(dtag);head.appendChild(q);
+      var row=document.createElement('div');
+      row.className='cis';
+      for(var v=1;v<=6;v++){
+        var btn=document.createElement('button');
+        btn.className='sc';
+        btn.textContent=v;
+        btn.setAttribute('data-val',v);
+        btn.onclick=(function(b){return function(){
+          var par=b.parentNode;
+          var bs=par.querySelectorAll('.sc');
+          for(var k=0;k<bs.length;k++)bs[k].classList.remove('on');
+          b.classList.add('on');
+          calcCPTED();
+        };})(btn);
+        row.appendChild(btn);
+      }
+      div.appendChild(head);div.appendChild(row);
+      cont.appendChild(div);
+    }
+  }
+}
+
+function calcCPTED(){
+  var dims={NS:0,AC:0,TD:0,MT:0};
+  var cnts={NS:0,AC:0,TD:0,MT:0};
+  var rows=document.querySelectorAll('.ci[data-idx]');
+  for(var i=0;i<rows.length;i++){
+    var idx=parseInt(rows[i].getAttribute('data-idx'));
+    var dim=CPTED_ITEMS[idx].dim;
+    var on=rows[i].querySelector('.sc.on');
+    if(on){dims[dim]+=parseInt(on.getAttribute('data-val'));cnts[dim]++;}
+  }
+  var ns=cnts.NS>0?dims.NS/cnts.NS/6:0;
+  var ac=cnts.AC>0?dims.AC/cnts.AC/6:0;
+  var td=cnts.TD>0?dims.TD/cnts.TD/6:0;
+  var mt=cnts.MT>0?dims.MT/cnts.MT/6:0;
+  var score=(ns*0.30+ac*0.25+td*0.25+mt*0.20)*100;
+  var el=document.getElementById('cpted_score');
+  if(el)el.textContent=score.toFixed(1)+'/100';
+  var de=document.getElementById('cpted_dims');
+  if(de)de.innerHTML='NS:'+cnts.NS+' AC:'+cnts.AC+' TD:'+cnts.TD+' MT:'+cnts.MT+' rated';
+  return{ns:dims.NS,ac:dims.AC,td:dims.TD,mt:dims.MT,score:score,cnts:cnts};
+}
+
+function getCPTEDRaw(){
+  var out={};
+  var rows=document.querySelectorAll('.ci[data-idx]');
+  for(var i=0;i<rows.length;i++){
+    var idx=parseInt(rows[i].getAttribute('data-idx'));
+    var on=rows[i].querySelector('.sc.on');
+    out['cpted_'+(idx+1)]=on?parseInt(on.getAttribute('data-val')):null;
+  }
+  return out;
+}
+
+function doGPS(form){
+  var st=document.getElementById('gpsst_'+form);
+  if(st)st.textContent='Locating...';
+  if(!navigator.geolocation){if(st)st.textContent='GPS not available';return;}
+  navigator.geolocation.getCurrentPosition(
+    function(pos){
+      var lat=pos.coords.latitude.toFixed(6);
+      var lon=pos.coords.longitude.toFixed(6);
+      var acc=Math.round(pos.coords.accuracy);
+      if(document.getElementById(form+'_lat'))document.getElementById(form+'_lat').value=lat;
+      if(document.getElementById(form+'_lon'))document.getElementById(form+'_lon').value=lon;
+      if(st)st.textContent=lat+', '+lon+' (±'+acc+'m)';
+    },
+    function(err){if(st)st.textContent='GPS error: '+err.message;},
+    {enableHighAccuracy:true,timeout:15000,maximumAge:0}
+  );
+}
+
+function addPhotos(inp){
+  var files=inp.files;
+  if(!files||!files.length)return;
+  for(var i=0;i<files.length;i++){
+    (function(file){
+      var reader=new FileReader();
+      reader.onload=function(e){
+        PHOTOS.push({id:uid(),data:e.target.result,name:file.name,size:file.size});
+        renderPhotoGrid();
+      };
+      reader.readAsDataURL(file);
+    })(files[i]);
+  }
+  inp.value='';
+}
+function renderPhotoGrid(){
+  var grid=document.getElementById('pgrid');
+  var cnt=document.getElementById('photo_count');
+  if(!grid)return;
+  grid.innerHTML='';
+  for(var i=0;i<PHOTOS.length;i++){
+    (function(ph,idx){
+      var w=document.createElement('div');
+      w.className='ptw';
+      var img=document.createElement('img');
+      img.className='pthumb';
+      img.src=ph.data;
+      var del=document.createElement('button');
+      del.className='pdel';
+      del.textContent='×';
+      del.onclick=function(){PHOTOS.splice(idx,1);renderPhotoGrid();};
+      w.appendChild(img);w.appendChild(del);
+      grid.appendChild(w);
+    })(PHOTOS[i],i);
+  }
+  if(cnt)cnt.textContent=PHOTOS.length?PHOTOS.length+' photo(s)':'No photos added';
+}
+
+function cityPick(el,code){
+  var opts=document.querySelectorAll('#mc_city .city-btn');
+  for(var i=0;i<opts.length;i++)opts[i].classList.remove('on');
+  el.classList.add('on');
+  populateStreets(code,'');
+}
+function populateStreets(city,selected){
+  var sel=document.getElementById('ctx_street');
+  sel.innerHTML='<option value="">-- select --</option>';
+  if(!city||!STREETS[city])return;
+  var list=STREETS[city];
+  for(var i=0;i<list.length;i++){
+    var opt=document.createElement('option');
+    opt.value=list[i].id;
+    opt.textContent=list[i].id+' — '+list[i].name+' ['+list[i].quarter+']';
+    if(list[i].id===selected)opt.selected=true;
+    sel.appendChild(opt);
+  }
+}
+function openCtx(){
+  var cityOpts=document.querySelectorAll('#mc_city .city-btn');
+  for(var i=0;i<cityOpts.length;i++)cityOpts[i].classList.remove('on');
+  if(CTX.city){
+    var map={FK:0,GT:1,WT:2};
+    if(map[CTX.city]!==undefined)cityOpts[map[CTX.city]].classList.add('on');
+    populateStreets(CTX.city,CTX.street);
+  }
+  document.getElementById('ctx_cname').value=CTX.cname||'';
+  document.getElementById('ctx_seg').value=CTX.seg||'';
+  document.getElementById('ctx_overlay').classList.add('on');
+}
+function saveCtx(){
+  var cityEl=document.querySelector('#mc_city .city-btn.on');
+  var cityMap={'Fort Kochi (FK)':'FK','Georgetown, Chennai (GT)':'GT','White Town, Pondicherry (WT)':'WT'};
+  var city=cityEl?cityMap[cityEl.textContent.trim()]||'':'';
+  var cname=document.getElementById('ctx_cname').value.trim();
+  var streetSel=document.getElementById('ctx_street');
+  var street=streetSel.value;
+  var sname='';
+  if(street&&streetSel.selectedIndex>0){
+    var parts=streetSel.options[streetSel.selectedIndex].text.split('—');
+    sname=parts.length>1?parts[1].split('[')[0].trim():streetSel.options[streetSel.selectedIndex].text;
+  }
+  var seg=document.getElementById('ctx_seg').value.trim();
+  if(!city){toast('Select a city',true);return;}
+  if(!street){toast('Select a street',true);return;}
+  CTX={city:city,cname:cname,street:street,sname:sname,seg:seg};
+  ctxSaveLocal();ctxBarUpdate();closeCtx();
+  toast('Context saved');
+}
+function closeCtx(){document.getElementById('ctx_overlay').classList.remove('on');}
+function ctxBarUpdate(){
+  var cityNames={FK:'Fort Kochi',GT:'Georgetown',WT:'White Town'};
+  var cityColors={FK:'var(--fk)',GT:'var(--gt)',WT:'var(--wt)'};
+  var cname=CTX.city?cityNames[CTX.city]:null;
+  var cbCity=document.getElementById('cb_city');
+  if(cbCity){cbCity.textContent=cname||'—';if(CTX.city)cbCity.style.color=cityColors[CTX.city];}
+  document.getElementById('cb_street').textContent=CTX.street||'—';
+  document.getElementById('cb_seg').textContent=CTX.seg||'—';
+  var cbCname=document.getElementById('cb_cname');
+  if(cbCname)cbCname.textContent=CTX.cname||'';
+  var d=document.getElementById('d_ctx');
+  if(d){
+    if(CTX.city)d.innerHTML=(CTX.cname?'<b>Collector:</b> '+CTX.cname+'<br>':'')+
+      '<b>City:</b> '+cname+'<br>'+
+      '<b>Street:</b> '+CTX.street+(CTX.sname?' — '+CTX.sname:'')+
+      (CTX.seg?'<br><b>Segment:</b> '+CTX.seg:'');
+    else d.textContent='No context set — tap ⚙ Context to begin';
+  }
+}
+
+function saveA(){
+  var rec={
+    id:uid(),ts:ts(),
+    city:CTX.city,street:CTX.street,sname:CTX.sname,seg:CTX.seg,cname:CTX.cname,
+    sw:scGet('sw'),sb:scGet('sb'),td:scGet('td'),ch:scGet('ch'),
+    pw:scGet('pw'),nain:scGet('nain'),ci:scGet('ci'),pf:scGet('pf'),
+    dw:scGet('dw'),co:scGet('co'),
+    street_type:mcGet('st'),land_use:mcGet('lu'),peak:mcGet('pk'),
+    weather:mcGet('wx'),disability:mcGet('da'),crossing:mcGet('cq'),
+    traffic:mcGet('tv'),pavement:mcGet('pc'),
+    notes:document.getElementById('a_notes').value.trim(),
+    lat:document.getElementById('a_lat').value,
+    lon:document.getElementById('a_lon').value
+  };
+  DB.A.push(rec);dbSave();dashUpdate();
+  toast('Form A saved (#'+DB.A.length+')');
+}
+function resetA(){
+  scReset(['sw','sb','td','ch','pw','nain','ci','pf','dw','co']);
+  mcReset(['st','lu','pk','wx','da','cq','tv','pc']);
+  document.getElementById('a_notes').value='';
+  document.getElementById('a_lat').value='';
+  document.getElementById('a_lon').value='';
+  document.getElementById('gpsst_a').textContent='';
+  toast('Form A reset');
+}
+
+function saveB(){
+  var cpd=calcCPTED();
+  var raw=getCPTEDRaw();
+  var rec={
+    id:uid(),ts:ts(),
+    city:CTX.city,street:CTX.street,sname:CTX.sname,seg:CTX.seg,cname:CTX.cname,
+    score:cpd.score.toFixed(1),
+    ns_sum:cpd.ns,ac_sum:cpd.ac,td_sum:cpd.td,mt_sum:cpd.mt,
+    notes:document.getElementById('b_notes').value.trim(),
+    lat:document.getElementById('b_lat').value,
+    lon:document.getElementById('b_lon').value
+  };
+  for(var k in raw)rec[k]=raw[k];
+  DB.B.push(rec);dbSave();dashUpdate();
+  toast('CPTED saved — '+rec.score+'/100');
+}
+function resetB(){
+  var btns=document.querySelectorAll('.cis .sc.on');
+  for(var i=0;i<btns.length;i++)btns[i].classList.remove('on');
+  document.getElementById('cpted_score').textContent='--';
+  document.getElementById('cpted_dims').textContent='Rate items 1–6';
+  document.getElementById('b_notes').value='';
+  document.getElementById('b_lat').value='';
+  document.getElementById('b_lon').value='';
+  document.getElementById('gpsst_b').textContent='';
+  toast('Form B reset');
+}
+
+function saveP(){
+  if(!PHOTOS.length){toast('Add at least one photo',true);return;}
+  var rec={
+    id:uid(),ts:ts(),
+    city:CTX.city,street:CTX.street,sname:CTX.sname,seg:CTX.seg,cname:CTX.cname,
+    category:mcGet('pcat'),count:PHOTOS.length,
+    photos:PHOTOS.map(function(p){return{id:p.id,name:p.name,size:p.size,data:p.data};}),
+    notes:document.getElementById('p_notes').value.trim(),
+    lat:document.getElementById('p_lat').value,
+    lon:document.getElementById('p_lon').value
+  };
+  DB.P.push(rec);dbSave();dashUpdate();
+  PHOTOS=[];renderPhotoGrid();mcReset(['pcat']);
+  document.getElementById('p_notes').value='';
+  document.getElementById('p_lat').value='';
+  document.getElementById('p_lon').value='';
+  document.getElementById('gpsst_p').textContent='';
+  toast('Photos saved ('+rec.count+')');
+}
+function resetP(){
+  PHOTOS=[];renderPhotoGrid();mcReset(['pcat']);
+  document.getElementById('p_notes').value='';
+  document.getElementById('p_lat').value='';
+  document.getElementById('p_lon').value='';
+  document.getElementById('gpsst_p').textContent='';
+  toast('Photo form reset');
+}
+
+function saveI(){
+  var rec={
+    id:uid(),ts:ts(),
+    city:CTX.city,street:CTX.street,sname:CTX.sname,seg:CTX.seg,cname:CTX.cname,
+    gender:QAN.gender||'',age:QAN.age||'',mob:QAN.mob||'',
+    freq:QAN.freq||'',purp:QAN.purp||'',mode:QAN.mode||'',
+    safety:scGet('iq7'),comfort:scGet('iq8'),satisfaction:scGet('iq9'),
+    improvements:Q10sel.join('; '),
+    threshold:QAN.threshold||'',enclosure:QAN.enclosure||'',
+    belonging:QAN.belonging||'',veh_conflict:QAN.veh_conflict||'',
+    dwell:QAN.dwell||'',familiarity:QAN.familiarity||'',
+    lighting:QAN.lighting||'',thermal:QAN.thermal||'',
+    social:Q19sel.join('; '),character:QAN.character||'',
+    walk_barriers:Q21sel.join('; '),crime_safety:QAN.crime_safety||'',
+    rest:QAN.rest||'',heritage:QAN.heritage||'',
+    maintenance:QAN.maintenance||'',greenery:QAN.greenery||'',
+    transit_access:QAN.transit_access||'',ped_cycle:QAN.ped_cycle||'',
+    q29:document.getElementById('i_q11').value.trim(),
+    q30:document.getElementById('i_q12').value.trim(),
+    notes:document.getElementById('i_notes').value.trim()
+  };
+  DB.I.push(rec);dbSave();dashUpdate();
+  iqReset();
+  document.getElementById('i_q11').value='';
+  document.getElementById('i_q12').value='';
+  document.getElementById('i_notes').value='';
+  toast('Interview saved (#'+DB.I.length+')');
+}
+function resetI(){
+  iqReset();
+  document.getElementById('i_q11').value='';
+  document.getElementById('i_q12').value='';
+  document.getElementById('i_notes').value='';
+  toast('Interview form reset');
+}
+
+function dashUpdate(){
+  document.getElementById('d_a').textContent=DB.A.length;
+  document.getElementById('d_b').textContent=DB.B.length;
+  document.getElementById('d_p').textContent=DB.P.length;
+  document.getElementById('d_i').textContent=DB.I.length;
+  ctxBarUpdate();
+}
+
+function nv(v){return(v===null||v===undefined||v==='')?'—':v;}
+
+function renderDB(type,btn){
+  if(type)_dbFilter=type;
+  if(btn){
+    var tabs=document.querySelectorAll('.ftab button');
+    for(var i=0;i<tabs.length;i++)tabs[i].classList.remove('on');
+    btn.classList.add('on');
+  }
+  var list=document.getElementById('db_list');
+  if(!list)return;
+  var recs=DB[_dbFilter];
+  if(!recs||!recs.length){list.innerHTML='<div style="color:#778;font-size:13px;padding:10px">No records yet</div>';return;}
+  var html='';
+  for(var i=recs.length-1;i>=0;i--){
+    var r=recs[i];
+    html+='<div class="drec">';
+    html+='<button style="float:right;background:#5a1a1a;border:none;color:#f88;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-weight:600" onclick="delRec(\''+_dbFilter+'\',\''+r.id+'\')">Del</button>';
+    html+='<div class="drt">'+r.ts+'</div>';
+    if(r.city)html+='<span class="ctag ctag-'+r.city+'">'+r.city+'</span>';
+    html+='<strong>'+(r.street||'—')+(r.seg?' seg '+r.seg:'')+'</strong>';
+    if(r.cname)html+=' <span style="font-size:10px;color:#778">'+r.cname+'</span>';
+    if(_dbFilter==='A'){html+='<br>SW:'+nv(r.sw)+' SB:'+nv(r.sb)+' TD:'+nv(r.td)+' PW:'+nv(r.pw)+' CO:'+nv(r.co)+'<br>'+nv(r.street_type)+' | '+nv(r.land_use);}
+    else if(_dbFilter==='B'){html+='<br>Score: <strong style="color:#c8a84b">'+r.score+'/100</strong><br>NS:'+nv(r.ns_sum)+' AC:'+nv(r.ac_sum)+' TD:'+nv(r.td_sum)+' MT:'+nv(r.mt_sum);}
+    else if(_dbFilter==='P'){html+='<br>'+r.count+' photo(s) — '+nv(r.category);}
+    else if(_dbFilter==='I'){html+='<br>'+nv(r.gender)+', '+nv(r.age)+' | Safety:'+nv(r.safety)+' Comfort:'+nv(r.comfort);}
+    if(r.lat)html+='<br><span style="font-size:10px;color:#556">'+r.lat+', '+r.lon+'</span>';
+    if(r.notes)html+='<br><em style="color:#556">'+r.notes.substr(0,60)+(r.notes.length>60?'...':'')+'</em>';
+    html+='</div>';
+  }
+  list.innerHTML=html;
+}
+
+function delRec(type,id){
+  if(!confirm('Delete this record?'))return;
+  var arr=DB[type];
+  for(var i=0;i<arr.length;i++){if(arr[i].id===id){arr.splice(i,1);break;}}
+  dbSave();dashUpdate();renderDB();toast('Record deleted');
+}
+
+function clearAll(){
+  if(!confirm('Clear ALL data? Cannot be undone.'))return;
+  DB={A:[],B:[],P:[],I:[]};
+  dbSave();dashUpdate();renderDB();toast('All data cleared');
+}
+
+function doExport(){
+  if(!window.XLSX){toast('SheetJS not loaded',true);return;}
+  if(!DB.A.length&&!DB.B.length&&!DB.P.length&&!DB.I.length){toast('No data to export',true);return;}
+  var wb=XLSX.utils.book_new();
+  if(DB.A.length){
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(DB.A.map(function(r){
+      return{ID:r.id,Timestamp:r.ts,City:r.city,StreetID:r.street,StreetName:r.sname,Segment:r.seg,Collector:r.cname,
+        A1_SW:r.sw,A2_SB:r.sb,A3_TD:r.td,A6_CH:r.ch,A7_PW:r.pw,A10_NAIN:r.nain,A11_CI:r.ci,A12_PF:r.pf,A15_DW:r.dw,A16_CO:r.co,
+        A4_StreetType:r.street_type,A5_LandUse:r.land_use,A8_Peak:r.peak,A9_Weather:r.weather,
+        A13_Disability:r.disability,A14_Crossing:r.crossing,A17_Traffic:r.traffic,A18_Pavement:r.pavement,
+        Notes:r.notes,Latitude:r.lat,Longitude:r.lon};
+    })),'FormA');
+  }
+  if(DB.B.length){
+    var brows=DB.B.map(function(r){
+      var row={ID:r.id,Timestamp:r.ts,City:r.city,StreetID:r.street,StreetName:r.sname,Segment:r.seg,Collector:r.cname,
+        CPTED_Score:r.score,NS_Sum:r.ns_sum,AC_Sum:r.ac_sum,TD_Sum:r.td_sum,MT_Sum:r.mt_sum,
+        Notes:r.notes,Latitude:r.lat,Longitude:r.lon};
+      for(var k=1;k<=42;k++)row['C'+k+'_'+CPTED_ITEMS[k-1].q.replace(/[^a-zA-Z0-9]/g,'_')]=r['cpted_'+k];
+      return row;
+    });
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(brows),'CPTED');
+  }
+  if(DB.P.length){
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(DB.P.map(function(r){
+      return{ID:r.id,Timestamp:r.ts,City:r.city,StreetID:r.street,StreetName:r.sname,Segment:r.seg,
+        Collector:r.cname,Category:r.category,PhotoCount:r.count,Notes:r.notes,Latitude:r.lat,Longitude:r.lon};
+    })),'Photos');
+  }
+  if(DB.I.length){
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(DB.I.map(function(r){
+      return{ID:r.id,Timestamp:r.ts,City:r.city,StreetID:r.street,StreetName:r.sname,Segment:r.seg,Collector:r.cname,
+        IQ1_Gender:r.gender,IQ2_Age:r.age,IQ3_Mobility:r.mob,
+        IQ4_Frequency:r.freq,IQ5_Purpose:r.purp,IQ6_Mode:r.mode,
+        IQ7_Safety:r.safety,IQ8_Comfort:r.comfort,IQ9_Satisfaction:r.satisfaction,
+        IQ10_Improvements:r.improvements,
+        IQ11_Threshold:r.threshold,IQ12_Enclosure:r.enclosure,
+        IQ13_Belonging:r.belonging,IQ14_VehicleConflict:r.veh_conflict,
+        IQ15_DwellTime:r.dwell,IQ16_Familiarity:r.familiarity,
+        IQ17_Lighting:r.lighting,IQ18_Thermal:r.thermal,
+        IQ19_SocialInteraction:r.social,IQ20_Character:r.character,
+        IQ21_WalkBarriers:r.walk_barriers,IQ22_CrimeSafety:r.crime_safety,
+        IQ23_RestFacilities:r.rest,IQ24_Heritage:r.heritage,
+        IQ25_Maintenance:r.maintenance,IQ26_GreenInfra:r.greenery,
+        IQ27_TransitAccess:r.transit_access,IQ28_PedCycleConflict:r.ped_cycle,
+        IQ29_WalkingChallenge:r.q29,IQ30_Improvements:r.q30,
+        ObserverNotes:r.notes};
+    })),'Interviews');
+  }
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([
+    {Metric:'Form A Records',Count:DB.A.length},
+    {Metric:'CPTED Records',Count:DB.B.length},
+    {Metric:'Photo Records',Count:DB.P.length},
+    {Metric:'Interview Records',Count:DB.I.length},
+    {Metric:'Total Records',Count:DB.A.length+DB.B.length+DB.P.length+DB.I.length},
+    {Metric:'Export Date',Count:ts()},
+    {Metric:'City',Count:CTX.city||'—'},
+    {Metric:'Collector',Count:CTX.cname||'—'}
+  ]),'Summary');
+  var fname='TA_Survey_'+(CTX.city||'ALL')+'_'+new Date().toISOString().substr(0,10)+'.xlsx';
+  XLSX.writeFile(wb,fname);
+  toast('Exported: '+fname);
+}
+
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferPWA=e;
+  document.getElementById('installBtn').style.display='inline-block';
+  document.getElementById('installBanner').classList.add('on');
+});
+function doInstall(){
+  if(!deferPWA){toast('Open in Chrome to install');return;}
+  deferPWA.prompt();
+  deferPWA.userChoice.then(function(){
+    deferPWA=null;
+    document.getElementById('installBtn').style.display='none';
+    document.getElementById('installBanner').classList.remove('on');
+  });
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+
+window.addEventListener('load',function(){
+  dbLoad();ctxLoad();buildScales();buildCPTED();dashUpdate();
+  renderDB('A',document.querySelector('.ftab button'));
+});
+</script>
+</body>
+</html>
